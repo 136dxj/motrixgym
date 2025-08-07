@@ -1,0 +1,7 @@
+legged_gym/logs
+**/__pycache__
+legged_gym/resources
+*.egg-info
+.venv
+.pdm-*
+.python-*

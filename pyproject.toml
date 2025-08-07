@@ -1,0 +1,31 @@
+[project]
+name = "motrixsim_gym"
+version = "0.1.0"
+description = "legged gym in motrixsim"
+authors = [
+    {name = "dixuan.jiang", email = "dixuan.jiang@motphys.com"},
+]
+requires-python = "==3.10.17"
+dependencies = ["absl-py==2.1.0", "numpy", "notebook>=7.4.4", "tensorboard==2.19.0", "motrixsim==0.1.0.dev76060+master", "torch===2.5.1+cu124", "torchvision===0.20.1+cu124", "torchaudio===2.5.1+cu124", "scipy>=1.15.3"]
+
+readme = "README.md"
+license = {text = "MIT"}
+[project.urls]
+repository = "https://github.com/Motphys/motrixsim-docs"
+documentation = "https://motrixsim.readthedocs.io"
+
+
+
+
+[tool.pdm]
+distribution = true
+
+[[tool.pdm.source]]
+name = "pypi"
+url = "http://pypi.mp:8081/repository/pypi-public/simple"
+verify_ssl = false
+
+
+[tool.pytest.ini_options]
+# always add pytest-cov with pytest
+addopts = "--cov --cov-report term --cov-report xml:py-coverage.xml --junitxml=py-report.xml"
