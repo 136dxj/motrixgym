@@ -22,7 +22,6 @@ class LeggedRobotTorchCfg:
         max_episode_length_s = 1000
         dt = 0.004
         device = "cpu"
-        sim_device = "cpu"
 
     class env:
         num_envs = 100
@@ -51,6 +50,10 @@ class LeggedRobotTorchCfg:
             "RR_calf": -1.5,
         }
 
+    class terrain:
+        measure_heights = False
+        type = "plane"
+
     class commands:
         resampling_interval = 200  # dt
 
@@ -74,6 +77,12 @@ class LeggedRobotTorchCfg:
     class asset:
         file = LEGGED_GYM_ENVS_DIR + "/resources/robots/go1/scene.xml"
         body_name = "trunk"
+        foot_name = "foot"
+        penalize_contacts_on = ["thigh", "calf"]
+        terminate_after_contacts_on = [
+            "trunk",
+        ]
+        ground = "floor"
 
     class normalization:
         class obs_scales:
@@ -81,30 +90,6 @@ class LeggedRobotTorchCfg:
             ang_vel = 1.0
             dof_pos = 1.0
             dof_vel = 1.0
-
-    class domain_rand:
-        # randomize_friction = True
-        # friction_range = [0.5, 1.25]
-        # randomize_base_mass = False
-        # added_mass_range = [-1.0, 1.0]
-        push_robots = True
-        push_interval_s = 15
-        max_push_vel_xy = 1.0
-        randomize_gains = True
-        stiffness_multiplier_range = [0.9, 1.1]
-        damping_multiplier_range = [0.9, 1.1]
-
-    class noise:
-        add_noise = True
-        noise_level = 1.0  # scales other values
-
-        class noise_scales:
-            dof_pos = 0.01
-            dof_vel = 1.5
-            lin_vel = 0.1
-            ang_vel = 0.2
-            gravity = 0.05
-            height_measurements = 0.1
 
     class sensor:
         local_linvel = "local_linvel"
@@ -122,17 +107,19 @@ class LeggedRobotTorchCfg:
             dof_vel = -0.0
             dof_acc = -2.5e-7
             base_height = -0.0
-            feet_air_time = 1.0 * 0
+            feet_air_time = 1.0
             collision = -1.0 * 0
             feet_stumble = -0.0
             action_rate = -0.01
             stand_still = -0.0
+            hip_pos = -1
+            calf_pos = -0.3 * 0
 
-        only_positive_rewards = True  # if true negative total rewards are clipped at zero (avoids early termination problems)
-        tracking_sigma = 0.25  # tracking reward = exp(-error^2/sigma)
-        soft_dof_pos_limit = (
-            1.0  # percentage of urdf limits, values above this limit are penalized
+        only_positive_rewards = (
+            True  # if true negative total rewards are clipped at zero (avoids early termination problems)
         )
+        tracking_sigma = 0.25  # tracking reward = exp(-error^2/sigma)
+        soft_dof_pos_limit = 1.0  # percentage of urdf limits, values above this limit are penalized
         soft_dof_vel_limit = 1.0
         soft_torque_limit = 1.0
         base_height_target = 1.0

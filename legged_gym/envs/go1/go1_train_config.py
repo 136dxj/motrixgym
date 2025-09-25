@@ -15,8 +15,7 @@
 
 # from legged_gym.envs.base.legged_robot_config import LeggedRobotCfg
 # from legged_gym.envs.base.legged_robot_config_multi import LeggedRobotMultiCfg
-from legged_gym.envs.base.legged_robot_config_torch import LeggedRobotTorchCfg
-from legged_gym.envs.base.legged_robot_config_torch import LeggedRobotCfgPPO
+from legged_gym.envs.base.legged_robot_config_torch import LeggedRobotCfgPPO, LeggedRobotTorchCfg
 
 
 class Go1TrainCfg(LeggedRobotTorchCfg):
@@ -24,15 +23,16 @@ class Go1TrainCfg(LeggedRobotTorchCfg):
         dt = 0.005
 
     class env(LeggedRobotTorchCfg.env):
-        num_envs = 1024
-        num_observations = 48
+        num_envs = 2048
+        num_observations = 45
         space = 1
+        num_privileged_obs = 48
 
     class control(LeggedRobotTorchCfg.control):
         action_scale = 0.25
         decimation = 4
-        stiffness = 20
-        damping = 0.5
+        stiffness = 80
+        damping = 1
 
     class init_state(LeggedRobotTorchCfg.init_state):
         default_joint_angles = {  # = target angles [rad] when action = 0.0
@@ -40,10 +40,10 @@ class Go1TrainCfg(LeggedRobotTorchCfg):
             "RL_hip": 0.0,  # [rad]
             "FR_hip": -0.0,  # [rad]
             "RR_hip": -0.0,  # [rad]
-            "FL_thigh": 0.9,  # [rad]
-            "RL_thigh": 0.9,  # [rad]
-            "FR_thigh": 0.9,  # [rad]
-            "RR_thigh": 0.9,  # [rad]
+            "FL_thigh": 0.8,  # [rad]
+            "RL_thigh": 0.8,  # [rad]
+            "FR_thigh": 0.8,  # [rad]
+            "RR_thigh": 0.8,  # [rad]
             "FL_calf": -1.8,  # [rad]
             "RL_calf": -1.8,  # [rad]
             "FR_calf": -1.8,  # [rad]
@@ -53,7 +53,7 @@ class Go1TrainCfg(LeggedRobotTorchCfg):
     class commands(LeggedRobotTorchCfg.commands):
         class ranges(LeggedRobotTorchCfg.commands.ranges):
             lin_vel_x = [-0, 2]
-            lin_vel_y = [-0.0, 0.0]
+            lin_vel_y = [-1.0, 1.0]
             ang_vel_yaw = [-1, 1]
 
     class normalization(LeggedRobotTorchCfg.normalization):
@@ -64,31 +64,16 @@ class Go1TrainCfg(LeggedRobotTorchCfg):
             dof_vel = 0.05
 
     class asset(LeggedRobotTorchCfg.asset):
-        foot_name = [
-            "FR",
-            "FL",
-            "RR",
-            "RL",
-        ]
+        foot_name = "foot"
         penalize_contacts_on = ["thigh", "calf"]
-        terminate_after_contacts_on = [
-            "trunk",
-        ]
+        terminate_after_contacts_on = ["trunk"]
         ground = "floor"
 
     class rewards(LeggedRobotTorchCfg.rewards):
         class scales(LeggedRobotTorchCfg.rewards.scales):
-            feet_air_time = 2 * 0
-            tracking_lin_vel = 1.5
-            tracking_ang_vel = 0.5
-            # torques = -0.0001
-            dof_vel = -0.0
-            # dof_acc = -2.5e-7
-            # action_rate = -0.1
-            base_height = -1 * 0
-            feet_phase = 1
-
-        base_height_target = 0.5
+            hip_pos = -1
+            dof_acc = 0
+            tracking_lin_vel = 1
 
 
 class Go1TrainCfgPPO(LeggedRobotCfgPPO):

@@ -13,18 +13,17 @@
 # limitations under the License.
 # ==============================================================================
 
-from legged_gym.envs.base.legged_robot import Legged_Robot
-from legged_gym.envs.base.legged_robot_config import LeggedRobotCfg
-from legged_gym.envs.base.legged_robot_torch import Legged_Robot_Torch
-from legged_gym.envs.base.legged_robot_config_torch import (
-    LeggedRobotTorchCfg,
-    LeggedRobotCfgPPO,
-)
-from legged_gym.rsl_rl.runners import OnPolicyRunner
+import os
 from datetime import datetime
 from typing import Tuple
+
 from legged_gym.addr import LEGGED_GYM_ENVS_DIR
-import os
+from legged_gym.envs.base.legged_robot_config_torch import (
+    LeggedRobotCfgPPO,
+    LeggedRobotTorchCfg,
+)
+from legged_gym.envs.base.legged_robot_torch import Legged_Robot_Torch
+from legged_gym.rsl_rl.runners import OnPolicyRunner
 
 
 def get_load_path(root, load_run=-1, checkpoint=-1):
@@ -77,7 +76,7 @@ class TaskRegistry:
         self.env_cfgs = {}
         self.train_cfgs = {}
 
-    def register(self, name: str, task_class: Legged_Robot, env_cfg: LeggedRobotCfg):
+    def register(self, name: str, task_class: Legged_Robot_Torch, env_cfg: LeggedRobotTorchCfg):
         self.task_classes[name] = task_class
         self.env_cfgs[name] = env_cfg
 
@@ -92,18 +91,18 @@ class TaskRegistry:
         self.env_cfgs[name] = env_cfg
         self.train_cfgs[name] = train_cfg
 
-    def get_task_class(self, name: str) -> Legged_Robot:
+    def get_task_class(self, name: str) -> Legged_Robot_Torch:
         return self.task_classes[name]
 
     def get_train_cfgs(self, name) -> LeggedRobotCfgPPO:
         train_cfg = self.train_cfgs[name]
         return train_cfg
 
-    def get_cfgs(self, name) -> LeggedRobotCfg:
+    def get_cfgs(self, name) -> LeggedRobotTorchCfg:
         env_cfg = self.env_cfgs[name]
         return env_cfg
 
-    def make_env(self, name) -> Legged_Robot:
+    def make_env(self, name, headless=True) -> Legged_Robot_Torch:
         if name in self.task_classes:
             task_class = self.get_task_class(name)
         else:
@@ -112,7 +111,7 @@ class TaskRegistry:
         env_cfg = self.get_cfgs(name)
         print(env_cfg)
         print(task_class)
-        env = task_class(Cfg=env_cfg)
+        env = task_class(Cfg=env_cfg, headless=headless)
         return env
 
     def make_alg_runner(
@@ -152,23 +151,17 @@ class TaskRegistry:
         # _, train_cfg = update_cfg_from_args(None, train_cfg, args)
 
         if log_root == "default":
-            log_root = os.path.join(
-                LEGGED_GYM_ENVS_DIR, "logs", train_cfg.runner.experiment_name
-            )
+            log_root = os.path.join(LEGGED_GYM_ENVS_DIR, "logs", train_cfg.runner.experiment_name)
             log_dir = os.path.join(
                 log_root,
-                datetime.now().strftime("%b%d_%H-%M-%S")
-                + "_"
-                + train_cfg.runner.run_name,
+                datetime.now().strftime("%b%d_%H-%M-%S") + "_" + train_cfg.runner.run_name,
             )
         elif log_root is None:
             log_dir = None
         else:
             log_dir = os.path.join(
                 log_root,
-                datetime.now().strftime("%b%d_%H-%M-%S")
-                + "_"
-                + train_cfg.runner.run_name,
+                datetime.now().strftime("%b%d_%H-%M-%S") + "_" + train_cfg.runner.run_name,
             )
 
         train_cfg_dict = class_to_dict(train_cfg)
@@ -182,10 +175,6 @@ class TaskRegistry:
                 load_run=train_cfg.runner.load_run,
                 checkpoint=train_cfg.runner.checkpoint,
             )
-            resume_path = log_root
-            # resume_path = "/home/motphys/sim1/motphys-articulated-body/motrixsim-py/legged_gym/logs/rough_go1/Aug01_11-30-51_/model_500.pt"
-            # resume_path = "/home/motphys/AMP_for_hardware/logs/go2_amp_example/exported/policies/policy_1.pt"
-            # resume_path = "/home/motphys/sim1/motrixsim_gym/legged_gym/logs/rough_go1/Aug04_16-39-27_/model_100.pt"
             print(f"Loading model from: {resume_path}")
             runner.load(resume_path)
         return runner, train_cfg

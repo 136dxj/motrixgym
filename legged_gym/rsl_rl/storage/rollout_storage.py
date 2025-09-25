@@ -29,7 +29,6 @@
 # Copyright (c) 2021 ETH Zurich, Nikita Rudin
 
 import torch
-import numpy as np
 
 from legged_gym.rsl_rl.utils import split_and_pad_trajectories
 

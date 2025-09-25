@@ -29,9 +29,6 @@
 # Copyright (c) 2021 ETH Zurich, Nikita Rudin
 
 import torch
-import numpy as np
-
-from legged_gym.rsl_rl.utils import split_and_pad_trajectories
 
 
 class HIMRolloutStorage:
@@ -67,9 +64,7 @@ class HIMRolloutStorage:
         self.actions_shape = actions_shape
 
         # Core
-        self.observations = torch.zeros(
-            num_transitions_per_env, num_envs, *obs_shape, device=self.device
-        )
+        self.observations = torch.zeros(num_transitions_per_env, num_envs, *obs_shape, device=self.device)
         if privileged_obs_shape[0] is not None:
             self.privileged_observations = torch.zeros(
                 num_transitions_per_env,
@@ -86,35 +81,17 @@ class HIMRolloutStorage:
         else:
             self.privileged_observations = None
             self.next_privileged_observations = None
-        self.rewards = torch.zeros(
-            num_transitions_per_env, num_envs, 1, device=self.device
-        )
-        self.actions = torch.zeros(
-            num_transitions_per_env, num_envs, *actions_shape, device=self.device
-        )
-        self.dones = torch.zeros(
-            num_transitions_per_env, num_envs, 1, device=self.device
-        ).byte()
+        self.rewards = torch.zeros(num_transitions_per_env, num_envs, 1, device=self.device)
+        self.actions = torch.zeros(num_transitions_per_env, num_envs, *actions_shape, device=self.device)
+        self.dones = torch.zeros(num_transitions_per_env, num_envs, 1, device=self.device).byte()
 
         # For PPO
-        self.actions_log_prob = torch.zeros(
-            num_transitions_per_env, num_envs, 1, device=self.device
-        )
-        self.values = torch.zeros(
-            num_transitions_per_env, num_envs, 1, device=self.device
-        )
-        self.returns = torch.zeros(
-            num_transitions_per_env, num_envs, 1, device=self.device
-        )
-        self.advantages = torch.zeros(
-            num_transitions_per_env, num_envs, 1, device=self.device
-        )
-        self.mu = torch.zeros(
-            num_transitions_per_env, num_envs, *actions_shape, device=self.device
-        )
-        self.sigma = torch.zeros(
-            num_transitions_per_env, num_envs, *actions_shape, device=self.device
-        )
+        self.actions_log_prob = torch.zeros(num_transitions_per_env, num_envs, 1, device=self.device)
+        self.values = torch.zeros(num_transitions_per_env, num_envs, 1, device=self.device)
+        self.returns = torch.zeros(num_transitions_per_env, num_envs, 1, device=self.device)
+        self.advantages = torch.zeros(num_transitions_per_env, num_envs, 1, device=self.device)
+        self.mu = torch.zeros(num_transitions_per_env, num_envs, *actions_shape, device=self.device)
+        self.sigma = torch.zeros(num_transitions_per_env, num_envs, *actions_shape, device=self.device)
 
         self.num_transitions_per_env = num_transitions_per_env
         self.num_envs = num_envs
@@ -126,13 +103,9 @@ class HIMRolloutStorage:
             raise AssertionError("Rollout buffer overflow")
         self.observations[self.step].copy_(transition.observations)
         if self.privileged_observations is not None:
-            self.privileged_observations[self.step].copy_(
-                transition.critic_observations
-            )
+            self.privileged_observations[self.step].copy_(transition.critic_observations)
         if self.next_privileged_observations is not None:
-            self.next_privileged_observations[self.step].copy_(
-                transition.next_critic_observations
-            )
+            self.next_privileged_observations[self.step].copy_(transition.next_critic_observations)
         self.actions[self.step].copy_(transition.actions)
         self.rewards[self.step].copy_(transition.rewards.view(-1, 1))
         self.dones[self.step].copy_(transition.dones.view(-1, 1))
@@ -153,19 +126,13 @@ class HIMRolloutStorage:
             else:
                 next_values = self.values[step + 1]
             next_is_not_terminal = 1.0 - self.dones[step].float()
-            delta = (
-                self.rewards[step]
-                + next_is_not_terminal * gamma * next_values
-                - self.values[step]
-            )
+            delta = self.rewards[step] + next_is_not_terminal * gamma * next_values - self.values[step]
             advantage = delta + next_is_not_terminal * gamma * lam * advantage
             self.returns[step] = advantage + self.values[step]
 
         # Compute and normalize the advantages
         self.advantages = self.returns - self.values
-        self.advantages = (self.advantages - self.advantages.mean()) / (
-            self.advantages.std() + 1e-8
-        )
+        self.advantages = (self.advantages - self.advantages.mean()) / (self.advantages.std() + 1e-8)
 
     def get_statistics(self):
         done = self.dones
@@ -183,9 +150,7 @@ class HIMRolloutStorage:
     def mini_batch_generator(self, num_mini_batches, num_epochs=8):
         batch_size = self.num_envs * self.num_transitions_per_env
         mini_batch_size = batch_size // num_mini_batches
-        indices = torch.randperm(
-            num_mini_batches * mini_batch_size, requires_grad=False, device=self.device
-        )
+        indices = torch.randperm(num_mini_batches * mini_batch_size, requires_grad=False, device=self.device)
 
         observations = self.observations.flatten(0, 1)
         if self.privileged_observations is not None:

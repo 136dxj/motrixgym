@@ -28,17 +28,17 @@
 #
 # Copyright (c) 2021 ETH Zurich, Nikita Rudin
 
-import time
 import os
-from collections import deque
 import statistics
+import time
+from collections import deque
 
-from torch.utils.tensorboard import SummaryWriter
 import torch
+from torch.utils.tensorboard import SummaryWriter
 
 from legged_gym.rsl_rl.algorithms import PPO
-from legged_gym.rsl_rl.modules import ActorCritic, ActorCriticRecurrent
 from legged_gym.rsl_rl.env import VecEnv
+from legged_gym.rsl_rl.modules import ActorCritic
 
 
 class OnPolicyRunner:
@@ -101,7 +101,7 @@ class OnPolicyRunner:
 
         tot_iter = self.current_learning_iteration + num_learning_iterations
         for it in range(self.current_learning_iteration, tot_iter):
-            start = time.time()
+            start = time.time()  #####数据收集开始
             # Rollout
             with torch.inference_mode():
                 for i in range(self.num_steps_per_env):
@@ -128,9 +128,9 @@ class OnPolicyRunner:
                         cur_reward_sum[new_ids] = 0
                         cur_episode_length[new_ids] = 0
 
-                stop = time.time()
+                stop = time.time()  #####数据收集结束
                 collection_time = stop - start
-
+                # np.append(recoder_collection,collection_time)
                 # Learning step
                 start = stop
                 self.alg.compute_returns(critic_obs)
@@ -152,7 +152,7 @@ class OnPolicyRunner:
         self.tot_time += locs["collection_time"] + locs["learn_time"]
         iteration_time = locs["collection_time"] + locs["learn_time"]
 
-        ep_string = f""
+        ep_string = ""
         if locs["ep_infos"]:
             for key in locs["ep_infos"][0]:
                 infotensor = torch.tensor([], device=self.device)
