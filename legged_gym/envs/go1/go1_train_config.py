@@ -13,8 +13,6 @@
 # limitations under the License.
 # ==============================================================================
 
-# from legged_gym.envs.base.legged_robot_config import LeggedRobotCfg
-# from legged_gym.envs.base.legged_robot_config_multi import LeggedRobotMultiCfg
 from legged_gym.envs.base.legged_robot_config_torch import LeggedRobotCfgPPO, LeggedRobotTorchCfg
 
 
@@ -23,16 +21,16 @@ class Go1TrainCfg(LeggedRobotTorchCfg):
         dt = 0.005
 
     class env(LeggedRobotTorchCfg.env):
-        num_envs = 2048
-        num_observations = 45
+        num_envs = 10
+        num_observations = 49
         space = 1
-        num_privileged_obs = 48
+        num_privileged_obs = 52
 
     class control(LeggedRobotTorchCfg.control):
         action_scale = 0.25
         decimation = 4
-        stiffness = 80
-        damping = 1
+        stiffness = 20
+        damping = 0.5
 
     class init_state(LeggedRobotTorchCfg.init_state):
         default_joint_angles = {  # = target angles [rad] when action = 0.0
@@ -65,15 +63,21 @@ class Go1TrainCfg(LeggedRobotTorchCfg):
 
     class asset(LeggedRobotTorchCfg.asset):
         foot_name = "foot"
+        foot_site = ["FR", "FL", "RR", "RL"]
         penalize_contacts_on = ["thigh", "calf"]
-        terminate_after_contacts_on = ["trunk"]
+        terminate_after_contacts_on = ["trunk", "thigh", "calf"]
         ground = "floor"
 
     class rewards(LeggedRobotTorchCfg.rewards):
         class scales(LeggedRobotTorchCfg.rewards.scales):
             hip_pos = -1
-            dof_acc = 0
+            dof_acc = -2.5e-7
             tracking_lin_vel = 1
+            contact = 0.18
+            feet_air_time = 1
+            swing_feet_z = -40
+            stand_still = -0.15
+            dof_vel = -0.001
 
 
 class Go1TrainCfgPPO(LeggedRobotCfgPPO):

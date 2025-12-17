@@ -10,5 +10,5 @@ def train(args):
 
 
 if __name__ == "__main__":
-    task = "go1_train"
+    task = "g1_train"
     train(task)

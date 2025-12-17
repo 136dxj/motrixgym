@@ -16,6 +16,10 @@
 
 from legged_gym.envs.go1.go1_train import Go1_train_env
 from legged_gym.envs.go1.go1_train_config import Go1TrainCfg, Go1TrainCfgPPO
+
+from legged_gym.envs.G1.G1_train import G1_train_env
+from legged_gym.envs.G1.G1_train_config import G1TrainCfg, G1TrainCfgPPO
 from legged_gym.utils.task_registry import task_registry
 
 task_registry.register_train("go1_train", Go1_train_env, Go1TrainCfg, Go1TrainCfgPPO)
+task_registry.register_train("g1_train", G1_train_env, G1TrainCfg, G1TrainCfgPPO)

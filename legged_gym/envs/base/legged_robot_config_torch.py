@@ -32,7 +32,7 @@ class LeggedRobotTorchCfg:
 
     class init_state:
         # the initial position of the robot in the world frame
-        pos = [0.0, 0.0, 0.42]
+        pos = [0.0, 0.0, 0.33]
 
         # the default angles for all joints. key = joint name, value = target angle [rad]
         default_joint_angles = {
@@ -73,6 +73,7 @@ class LeggedRobotTorchCfg:
         # decimation: Number of control action updates @ sim DT per policy DT
         decimation = 10
         torque_limits = 23.7
+        clip_actions = 100.0
 
     class asset:
         file = LEGGED_GYM_ENVS_DIR + "/resources/robots/go1/scene.xml"

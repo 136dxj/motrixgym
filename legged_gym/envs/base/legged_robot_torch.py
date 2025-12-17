@@ -151,7 +151,18 @@ class Legged_Robot_Torch:
         self.ground = self.model.get_geom_index(self.config.asset.ground)
         self.termination_contact = None
         self.cquerys = self.model.get_contact_query(self.datas)
-        for name in self.config.asset.terminate_after_contacts_on:
+        self.termination_contact_name = []
+        self.geom_names = [item for item in self.model.geom_names if item is not None]
+        for i in self.geom_names:
+            if i == None:
+                break
+            for j in self.config.asset.terminate_after_contacts_on:
+ 
+                if j in i:
+                    self.termination_contact_name.append(i)
+                    break
+        print(self.termination_contact_name)
+        for name in self.termination_contact_name:
             if self.termination_contact is None:
                 self.termination_contact = np.array([[self.model.get_geom_index(name), self.ground]], dtype=np.uint32)
             else:
@@ -161,7 +172,13 @@ class Legged_Robot_Torch:
                     axis=0,
                 )
         self.foot = None
-        for i in self.model.geom_names:
+        # self.model.geom_names = 
+        # filtered_list = [item for item in original_list if item is not None]
+        
+        print(self.geom_names)
+        for i in self.geom_names:
+            # print('###############')
+            # print(i)
             if self.config.asset.foot_name in i:
                 if self.foot is None:
                     self.foot = np.array([[self.model.get_geom_index(i), self.ground]], dtype=np.uint32)
@@ -171,6 +188,8 @@ class Legged_Robot_Torch:
                         np.array([[self.model.get_geom_index(i), self.ground]], dtype=np.uint32),
                         axis=0,
                     )
+        print(self.foot)
+        print(self.default_angles)
         self.num_check = self.termination_contact.shape[0]
         self.foot_check_num = self.foot.shape[0]
         batch = (self.config.env.num_envs,)
@@ -185,6 +204,7 @@ class Legged_Robot_Torch:
         self.contacts = torch.zeros(
             self.num_envs, self.foot_check_num, dtype=torch.bool, device=self.device, requires_grad=False
         )
+        self.floating_base = self.body.floatingbase
 
     def get_observations(self):
         return self.obs
@@ -198,15 +218,17 @@ class Legged_Robot_Torch:
     def render_init(self):
         # Create render window for visualization
         self._render = RenderApp()
+        
         # Launch the render with the model
-        row = int(np.sqrt(self.config.env.num_envs))
-        l = self.config.env.space
-        render_offset = []
-        for i in range(self.config.env.num_envs):
-            render_offset.append([int(i / row) * l, (i % row) * l, 0])
-        self._render.launch(self.model, batch=self.config.env.num_envs, render_offset=render_offset)
+        
+        
+        # self._render.launch(self.model, batch=self.config.env.num_envs, render_offset=self.render_offset)
+        self._render.launch(self.model, batch=self.config.env.num_envs)
         self.render_dt = self.config.sim.dt * self.config.control.decimation
-
+        # print(self.render_offset)
+        
+        # self.render_offset[:] += np.array(self.config.init_state.pos)
+        # print(torch.tensor(self.render_offset))
     def env_init(self):
         # The scene description file
         path = self.config.asset.file
@@ -217,11 +239,20 @@ class Legged_Robot_Torch:
 
         self.body = self.model.get_body(self.config.asset.body_name)
         self.datas = SceneData(self.model, batch=(self.config.env.num_envs,))
-
+        row = int(np.sqrt(self.config.env.num_envs))
+        l = self.config.env.space
+        x = self.config.init_state.pos[0]
+        y = self.config.init_state.pos[1]
+        z = self.config.init_state.pos[2]
+        self.render_offset = []
+        for i in range(self.config.env.num_envs):
+            self.render_offset.append([int(i / row) * l + x , (i % row) * l + y, z])
+        self.render_offset = np.array(self.render_offset)
     def step(self, actions):
         # Apply actuations, simulate, call self.post_physics_step()
         self.render()
         self.actions = actions.to(self.config.sim.device)
+        self.actions = torch.clip(self.actions, -self.config.control.clip_actions, self.config.control.clip_actions)
         for _ in range(self.config.control.decimation):
             self.torques = self._compute_torques(self.actions)
             self.torques_numpy = self.torques.detach().numpy()
@@ -274,7 +305,7 @@ class Legged_Robot_Torch:
         compute measured terrain heights and randomly push robots
         """
 
-        env_ids = (self.episode_length_buf % 100 == 0).nonzero(as_tuple=False).flatten()
+        env_ids = (self.episode_length_buf % 100 == 0).nonzero(as_tuple=False).flatten()  ##### resample time in config
         self.resample_commands(env_ids)
 
     def check_termination(self):
@@ -294,8 +325,26 @@ class Legged_Robot_Torch:
         bool_mask.dtype = np.bool
         for i in range(self.config.env.num_actions):
             self.joints[i].set_dof_pos(self.datas[bool_mask], len(env_ids) * [self.default_angles[i]])
+        #### add noise
 
     def reset_states(self, env_ids):
+        bool_mask = self.reset_buf.numpy()
+        bool_mask.dtype = np.bool
+        # vel = np.zeros((len(env_ids), 3))
+        vel = np.random.rand(len(env_ids), 3) * 2 - 1 ##(-1, 1)
+        # ang_v = np.zeros((len(env_ids), 3))
+        ang_v = np.random.rand(len(env_ids), 3) * 1 - 0.5
+        self.floating_base.set_translation(self.datas[bool_mask], self.render_offset[env_ids])
+        for i in range(self.config.env.num_actions):
+            self.floating_base.set_global_linear_velocity(self.datas[bool_mask], vel)
+            self.floating_base.set_local_angular_velocity(self.datas[bool_mask], ang_v)
+        #     self.floating_base#.#set_dof_pos(self.datas[bool_mask], len(env_ids) * [self.default_angles[i]])
+        # set_global_linear_velocity
+        # set_translation
+        # set_rotation
+        # set_local_angular_velocity
+        #### add noise
+        # self.floating_base
         pass
 
     def reset_ids(self, env_ids):
@@ -374,9 +423,10 @@ class Legged_Robot_Torch:
             device=self.device,
         ).squeeze(1)
         # set small commands to zero
-        self.commands[env_ids, :2] *= (torch.norm(self.commands[env_ids, :2], dim=1) > 0.2).unsqueeze(1)
+        self.commands[env_ids, :2] *= (torch.norm(self.commands[env_ids, :2], dim=1) > 0.1).unsqueeze(1)
         # low filter
-        self.commands = 0.8 * commands + self.commands * 0.2
+        # self.commands = self.commands * 0.0
+        # self.commands = 0.8 * commands + self.commands * 0.2
 
     def _compute_torques(self, actions):
         # Compute torques from actions.
