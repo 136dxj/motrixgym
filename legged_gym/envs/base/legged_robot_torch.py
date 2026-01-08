@@ -194,6 +194,8 @@ class Legged_Robot_Torch:
         self.foot_check_num = self.foot.shape[0]
         batch = (self.config.env.num_envs,)
         self.termination_check = np.tile(self.termination_contact, (*batch, 1))
+        print('################')
+        print(self.termination_check)
         self.foot_check = np.tile(self.foot, (*batch, 1))
         self.feet_air_time = torch.zeros(
             self.num_envs, self.foot_check_num, dtype=torch.float32, device=self.device, requires_grad=False
@@ -312,6 +314,7 @@ class Legged_Robot_Torch:
         """Check if environments need to be reset"""
         check = self.cquerys.is_colliding(self.termination_check)
         foot_contact = self.cquerys.is_colliding(self.foot_check)
+        print(check)
         check.reshape((self.num_envs, self.num_check))
         foot_contact = foot_contact.reshape((self.num_envs, self.foot_check_num))
         self.contacts = torch.from_numpy(foot_contact)

@@ -21,7 +21,7 @@ class Go1TrainCfg(LeggedRobotTorchCfg):
         dt = 0.005
 
     class env(LeggedRobotTorchCfg.env):
-        num_envs = 10
+        num_envs = 1
         num_observations = 49
         space = 1
         num_privileged_obs = 52

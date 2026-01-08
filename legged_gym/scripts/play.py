@@ -22,5 +22,5 @@ def play(task):
 
 
 if __name__ == "__main__":
-    task = "g1_train"
+    task = "go1_train"
     play(task)
