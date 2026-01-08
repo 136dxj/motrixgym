@@ -26,7 +26,7 @@ class G1_train_env(Legged_Robot_Torch):
         self.feet_phase = torch.zeros(
             self.num_envs, len(self.config.asset.foot_site), device=self.device, requires_grad=False
         )
-
+        
     def feet_site_init(self):
         self.feet_site = []
         for j in self.config.asset.foot_site:
@@ -37,6 +37,9 @@ class G1_train_env(Legged_Robot_Torch):
                     break
 
     def _sync_dof_data(self):
+        # self.contact_data = self.model.get_sensor_value("fr1", self.datas)
+        # print("#################")
+        # print(self.contact_data)
         super()._sync_dof_data()
         for i in range(len(self.config.asset.foot_site)):
             self.feet_pos[:, i] = torch.from_numpy(self.feet_site[i].get_pose(self.datas))[:, :3]

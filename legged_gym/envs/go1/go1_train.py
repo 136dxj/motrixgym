@@ -1,7 +1,7 @@
 import torch
 import numpy as np
 from legged_gym.envs.base.legged_robot_torch import Legged_Robot_Torch
-
+from motrixsim.render import Color
 # GAIT_PHASES = {
 #     # trot (diagonals together).
 #     "trot": np.array([0, 0.5, 0.5, 0]),
@@ -37,7 +37,64 @@ class Go1_train_env(Legged_Robot_Torch):
                     break
 
     def _sync_dof_data(self):
+        # contact_datas = []
+        # contact_data = self.model.get_sensor_value("fr1", self.datas)
+        # contact_data = self.model.get_sensor_value("fr1", self.datas)
+        # contact_data = self.model.get_sensor_value("fr1", self.datas)
+        # contact_data = self.model.get_sensor_value("fr1", self.datas)
+        # print(contact_data[0, 0])
         super()._sync_dof_data()
+        num_contacts = int(self.contact_data[0, 0, 0])
+        contact_data = self.contact_data[:, 0, :].numpy()
+        for i in range(num_contacts):
+            # Each contact has 12 values
+            offset = 1 + i * 12
+
+            # Extract force components (scalars, not vectors!)
+            force_normal_mag = contact_data[0, offset + 0]  # Normal force magnitude
+            force_tangent0_mag = contact_data[0, offset + 1]  # Tangent 0 force magnitude
+            force_tangent1_mag = contact_data[0, offset + 2]  # Tangent 1 force magnitude
+
+            # Extract contact position
+            contact_pos = contact_data[0, offset + 3 : offset + 6]
+
+            # Extract normal vector
+            normal = contact_data[0, offset + 6 : offset + 9]
+
+            # Extract first tangent vector
+            tangent0 = contact_data[0, offset + 9 : offset + 12]
+
+            # Compute second tangent vector: tangent1 = tangent0 × normal
+            tangent1 = np.cross(tangent0, normal)
+
+            # Scale force magnitudes for visualization
+            force_scale = 0.01
+
+            # Compute force vectors for visualization
+            # Normal force vector (green arrow)
+            normal_force_end = contact_pos + normal * force_normal_mag * force_scale
+
+            # Tangent 0 force vector (red arrow)
+            tangent0_force_end = contact_pos + tangent0 * force_tangent0_mag * force_scale
+
+            # Tangent 1 force vector (blue arrow)
+            tangent1_force_end = contact_pos + tangent1 * force_tangent1_mag * force_scale
+
+            # Draw contact point (small white sphere)
+            
+            self._render.gizmos.draw_sphere(0.02, contact_pos, color=Color.rgb(1, 1, 1))
+
+            # Draw normal force arrow (green - perpendicular to surface)
+            self._render.gizmos.draw_arrow(contact_pos, normal_force_end, color=Color.rgb(0, 1, 0))
+
+            # Draw tangent 0 force arrow (red - friction direction 0)
+            self._render.gizmos.draw_arrow(contact_pos + normal * 0.01, tangent0_force_end, color=Color.rgb(1, 0, 0))
+
+            # Draw tangent 1 force arrow (blue - friction direction 1)
+            self._render.gizmos.draw_arrow(contact_pos + normal * 0.01, tangent1_force_end, color=Color.rgb(0, 0, 1))
+        # print("#################")
+        # print(contact_data)
+        
         for i in range(len(self.config.asset.foot_site)):
             self.feet_pos[:, i] = torch.from_numpy(self.feet_site[i].get_pose(self.datas))[:, :3]
         # print(self.feet_pos[0, 0, 2])

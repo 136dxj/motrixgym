@@ -95,6 +95,9 @@ class LeggedRobotTorchCfg:
     class sensor:
         local_linvel = "local_linvel"
         gyro = "gyro"
+        contact_sensor = True
+        foot_name = ['fr', 'fl', 'rr', 'rl']
+        contact = ["1"]
 
     class rewards:
         class scales:

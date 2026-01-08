@@ -6,7 +6,7 @@ authors = [
     {name = "dixuan.jiang", email = "dixuan.jiang@motphys.com"},
 ]
 requires-python = "==3.10.17"
-dependencies = ["absl-py==2.1.0", "numpy", "notebook>=7.4.4", "tensorboard==2.19.0", "motrixsim==0.5.0-beta.2", "torch===2.5.1+cu124", "torchvision===0.20.1+cu124", "torchaudio===2.5.1+cu124", "scipy>=1.15.3", "ruff>=0.13.1", "onnx>=1.19.0", "onnxruntime>=1.22.1"]
+dependencies = ["absl-py==2.1.0", "numpy", "notebook>=7.5.1", "tensorboard==2.19.0", "motrixsim==0.5.0-beta.2", "torch===2.5.1+cu124", "torchvision===0.20.1+cu124", "torchaudio===2.5.1+cu124", "scipy>=1.15.3", "ruff>=0.13.1", "onnx>=1.19.0", "onnxruntime>=1.22.1"]
 
 readme = "README.md"
 license = {text = "MIT"}

@@ -17,6 +17,15 @@
 
   <worldbody>
     <light pos="1 0 3.5" dir="0 0 -1" directional="true"/>
-    <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
+    <body name="floor1">
+      <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
+    </body>
   </worldbody>
+  <sensor>
+    <contact name="fl1" body1="floor1" body2="left_ankle_roll_link"
+             data="found force pos normal tangent" num="4" reduce="none"/>
+    <contact name="fr1" body1="floor1" body2="right_ankle_roll_link"
+             data="found force pos normal tangent" num="4" reduce="none"/>
+  </sensor>
+   
 </mujoco>

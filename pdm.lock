@@ -5,7 +5,7 @@
 groups = ["default"]
 strategy = ["inherit_metadata"]
 lock_version = "4.5.0"
-content_hash = "sha256:48f57bb9c5e6d325f01d578892e3391842273cc7214e7784932dfa7948893723"
+content_hash = "sha256:9cc7bd3119e12cdc7df09ea2e2cfe9e9819503d0ed22289a277eb8bdfa8332fc"
 
 [[metadata.targets]]
 requires_python = "==3.10.17"

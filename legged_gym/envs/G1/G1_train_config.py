@@ -43,7 +43,7 @@ class G1TrainCfg(LeggedRobotTorchCfg):
                      'knee': 4,
                      'ankle': 2,
                      } 
-        torque_limits = 123.7
+        torque_limits = 223.7
 
     class init_state(LeggedRobotTorchCfg.init_state):
         pos = [0.0, 0.0, 0.8] # x,y,z [m]
@@ -83,7 +83,7 @@ class G1TrainCfg(LeggedRobotTorchCfg):
         # penalize_contacts_on = ["thigh", "calf"]
         terminate_after_contacts_on = ["trunk", "knee"]
         ground = "floor"
-
+    
     class rewards(LeggedRobotTorchCfg.rewards):
         class scales(LeggedRobotTorchCfg.rewards.scales):
             hip_pos = -1
@@ -96,6 +96,7 @@ class G1TrainCfg(LeggedRobotTorchCfg):
             dof_vel = -0.001
 
     class sensor(LeggedRobotTorchCfg.sensor):
+        contact_sensor = False
         local_linvel = "local_linvel"
         gyro = "gyro"
 class G1TrainCfgPPO(LeggedRobotCfgPPO):

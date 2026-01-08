@@ -193,10 +193,11 @@ class Legged_Robot_Torch:
         self.num_check = self.termination_contact.shape[0]
         self.foot_check_num = self.foot.shape[0]
         batch = (self.config.env.num_envs,)
-        self.termination_check = np.tile(self.termination_contact, (*batch, 1))
+        self.termination_check = self.termination_contact#np.tile(self.termination_contact, (*batch, 1))
+        # self.termination_check = self.termination_check.reshape(self.num_envs, self.num_check, 2)
         print('################')
         print(self.termination_check)
-        self.foot_check = np.tile(self.foot, (*batch, 1))
+        self.foot_check = self.foot#np.tile(self.foot, (*batch, 1))
         self.feet_air_time = torch.zeros(
             self.num_envs, self.foot_check_num, dtype=torch.float32, device=self.device, requires_grad=False
         )
@@ -207,7 +208,17 @@ class Legged_Robot_Torch:
             self.num_envs, self.foot_check_num, dtype=torch.bool, device=self.device, requires_grad=False
         )
         self.floating_base = self.body.floatingbase
-
+        if self.config.sensor.contact_sensor:
+            self.foot_sensor_names = []
+            self.contact_data = torch.zeros(self.num_envs, len(self.config.sensor.foot_name) , 13, dtype=torch.float32, device=self.device, requires_grad=False)
+            for i in range(len(self.config.sensor.foot_name)):
+                for j in self.config.sensor.contact:
+                    sensor_name = self.config.sensor.foot_name[i]+j
+                    self.foot_sensor_names.append(sensor_name)
+                    self.contact_data[:, i, :] = torch.tensor(self.model.get_sensor_value(sensor_name, self.datas), device=self.device, dtype=torch.float32)
+            print(self.contact_data)
+                     
+        # self.model.
     def get_observations(self):
         return self.obs
 
@@ -314,7 +325,8 @@ class Legged_Robot_Torch:
         """Check if environments need to be reset"""
         check = self.cquerys.is_colliding(self.termination_check)
         foot_contact = self.cquerys.is_colliding(self.foot_check)
-        print(check)
+        # print(check)
+        # print(foot_contact)
         check.reshape((self.num_envs, self.num_check))
         foot_contact = foot_contact.reshape((self.num_envs, self.foot_check_num))
         self.contacts = torch.from_numpy(foot_contact)
@@ -444,6 +456,9 @@ class Legged_Robot_Torch:
         return torch.clip(torques, -self.torque_limits, self.torque_limits)
 
     def _sync_dof_data(self):
+        if self.config.sensor.contact_sensor:
+            for i in range(len(self.foot_sensor_names)):
+                self.contact_data[:, i, :] = torch.tensor(self.model.get_sensor_value(self.foot_sensor_names[i], self.datas), device=self.device, dtype=torch.float32)
         self.dof_pos = torch.from_numpy(self.body.get_joint_dof_pos(self.datas))
         self.dof_vel = torch.from_numpy(self.body.get_joint_dof_vel(self.datas))
 
