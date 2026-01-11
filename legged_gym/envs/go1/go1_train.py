@@ -35,6 +35,7 @@ class Go1_train_env(Legged_Robot_Torch):
                 if j in i:
                     self.feet_site.append(self.model.get_site(i))
                     break
+    # 
 
     def _sync_dof_data(self):
         # contact_datas = []

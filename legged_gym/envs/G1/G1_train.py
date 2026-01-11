@@ -61,10 +61,10 @@ class G1_train_env(Legged_Robot_Torch):
     def check_termination(self):
         """Check if environments need to be reset"""
         check = self.cquerys.is_colliding(self.termination_check)
-        foot_contact = self.cquerys.is_colliding(self.foot_check)
+        # foot_contact = self.cquerys.is_colliding(self.foot_check)
         check.reshape((self.num_envs, self.num_check))
-        foot_contact = foot_contact.reshape((self.num_envs, self.foot_check_num))
-        self.contacts = torch.from_numpy(foot_contact)
+        # foot_contact = foot_contact.reshape((self.num_envs, self.foot_check_num))
+        # self.contacts = torch.from_numpy(foot_contact)
         # print(self.contacts[0])
         self.reset_buf = check.any(axis=1)
         self.time_out_buf = self.episode_length_buf >= self.max_episode_length
@@ -100,12 +100,30 @@ class G1_train_env(Legged_Robot_Torch):
             self.privileged_obs_buf[:, 45:48] = self.commands * self.commands_scale
             self.privileged_obs_buf[:, 48:50] = self.feet_phase
 
+    # def _reward_feet_air_time(self):
+    #     # Reward long steps
+    #     # Need to filter the contacts because the contact reporting of PhysX is unreliable on meshes
+    #     # contact = self.contact_forces[:, self.feet_indices, 2] > 1.0
+        
+    #     contact_filt = torch.logical_or(self.contacts, self.last_contacts)
+    #     self.last_contacts = self.contacts
+    #     first_contact = (self.feet_air_time > 0.0) * contact_filt
+    #     self.feet_air_time += self.dt
+    #     rew_airTime = torch.sum(
+    #         (self.feet_air_time - 0.25) * first_contact, dim=1
+    #     )  # reward only on first contact with the ground
+    #     rew_airTime *= torch.norm(self.commands[:, :2], dim=1) > 0.1  # no reward for zero command
+    #     self.feet_air_time *= ~contact_filt
+    #     return rew_airTime
     def _reward_feet_air_time(self):
         # Reward long steps
         # Need to filter the contacts because the contact reporting of PhysX is unreliable on meshes
         # contact = self.contact_forces[:, self.feet_indices, 2] > 1.0
-        contact_filt = torch.logical_or(self.contacts, self.last_contacts)
-        self.last_contacts = self.contacts
+        contact = self.foot_force[:, :, 0] > 1.
+        # print(contact)
+        contact_filt = torch.logical_or(contact, self.last_contacts) 
+        # contact_filt = torch.logical_or(self.contacts, self.last_contacts)
+        self.last_contacts = contact
         first_contact = (self.feet_air_time > 0.0) * contact_filt
         self.feet_air_time += self.dt
         rew_airTime = torch.sum(
@@ -116,15 +134,17 @@ class G1_train_env(Legged_Robot_Torch):
         return rew_airTime
 
     def _reward_contact(self):
+        contact = self.foot_force[:, :, 0] > 1.
         res = torch.zeros(self.num_envs, dtype=torch.float32, device=self.device, requires_grad=False)
         for i in range(len(self.feet_site)):
             is_contact = (self.feet_phase[:, i] < 0.6) | (torch.norm(self.commands[:, :2], dim=1) < 0.1)
-            res += ~(self.contacts[:, i] ^ is_contact)
-        # self.contacts
+            res += ~(contact[:, i] ^ is_contact)
         return res
 
     def _reward_swing_feet_z(self):
-        pos_error = torch.square((self.feet_pos[:, :, 2] - 0.08)) * ~self.contacts
+        contact = self.foot_force[:, :, 0] > 1.
+        # print(self.feet_pos[0,0,2])
+        pos_error = torch.square((self.feet_pos[:, :, 2] - 0.08)) * ~contact
         # print (torch.sum(pos_error, dim=1))
         return torch.sum(pos_error, dim=1)
     
@@ -132,6 +152,6 @@ class G1_train_env(Legged_Robot_Torch):
     def _reward_hip_pos(self):
         # return torch.sum(torch.square(self.dof_pos[:, [0, 3, 6, 9]] - self.default_dof_pos[:, [0, 3, 6, 9]]), dim=1)
         return (0.8 - torch.abs(self.commands[:, 1])) * torch.sum(
-            torch.square(self.dof_pos[:, [0, 1, 2, 6, 7, 8]] - self.default_angles[[0, 1, 2, 6, 7, 8]]),
+            torch.square(self.dof_pos[:, [1, 2, 7, 8]] - self.default_angles[[1, 2, 7, 8]]),
             dim=1,
         )

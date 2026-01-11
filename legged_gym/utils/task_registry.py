@@ -175,6 +175,7 @@ class TaskRegistry:
                 load_run=train_cfg.runner.load_run,
                 checkpoint=train_cfg.runner.checkpoint,
             )
+            # resume_path = '/home/motphys/train/unitree_rl_gym/deploy/pre_train/g1/motion.pt'
             print(f"Loading model from: {resume_path}")
             runner.load(resume_path)
         return runner, train_cfg

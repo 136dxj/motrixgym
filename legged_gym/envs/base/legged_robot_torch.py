@@ -204,18 +204,18 @@ class Legged_Robot_Torch:
         self.last_contacts = torch.zeros(
             self.num_envs, self.foot_check_num, dtype=torch.bool, device=self.device, requires_grad=False
         )
-        self.contacts = torch.zeros(
-            self.num_envs, self.foot_check_num, dtype=torch.bool, device=self.device, requires_grad=False
-        )
+        # self.contacts = torch.zeros(
+        #     self.num_envs, self.foot_check_num, dtype=torch.bool, device=self.device, requires_grad=False
+        # )
+        self.foot_force = torch.zeros(self.num_envs, self.foot_check_num, 3, dtype=torch.float32, device=self.device, requires_grad=False)
         self.floating_base = self.body.floatingbase
         if self.config.sensor.contact_sensor:
             self.foot_sensor_names = []
-            self.contact_data = torch.zeros(self.num_envs, len(self.config.sensor.foot_name) , 13, dtype=torch.float32, device=self.device, requires_grad=False)
+            self.contact_data = torch.zeros(self.num_envs, len(self.config.sensor.foot_name) , 1+12*self.config.sensor.num_contact, dtype=torch.float32, device=self.device, requires_grad=False)
             for i in range(len(self.config.sensor.foot_name)):
-                for j in self.config.sensor.contact:
-                    sensor_name = self.config.sensor.foot_name[i]+j
-                    self.foot_sensor_names.append(sensor_name)
-                    self.contact_data[:, i, :] = torch.tensor(self.model.get_sensor_value(sensor_name, self.datas), device=self.device, dtype=torch.float32)
+                    # sensor_name = self.config.sensor.foot_name[i]
+                    self.foot_sensor_names.append(self.config.sensor.foot_name[i])
+                    self.contact_data[:, i, :] = torch.tensor(self.model.get_sensor_value(self.config.sensor.foot_name[i], self.datas), device=self.device, dtype=torch.float32)
             print(self.contact_data)
                      
         # self.model.
@@ -324,12 +324,12 @@ class Legged_Robot_Torch:
     def check_termination(self):
         """Check if environments need to be reset"""
         check = self.cquerys.is_colliding(self.termination_check)
-        foot_contact = self.cquerys.is_colliding(self.foot_check)
-        # print(check)
-        # print(foot_contact)
+        # foot_contact = self.cquerys.is_colliding(self.foot_check)
+        # # print(check)
+        # # print(foot_contact)
         check.reshape((self.num_envs, self.num_check))
-        foot_contact = foot_contact.reshape((self.num_envs, self.foot_check_num))
-        self.contacts = torch.from_numpy(foot_contact)
+        # foot_contact = foot_contact.reshape((self.num_envs, self.foot_check_num))
+        # self.contacts = torch.from_numpy(foot_contact)
         # print(self.contacts[0])
         self.reset_buf = check.any(axis=1)
         self.time_out_buf = self.episode_length_buf >= self.max_episode_length
@@ -454,11 +454,29 @@ class Legged_Robot_Torch:
         else:
             raise NameError(f"Unknown controller type: {control_type}")
         return torch.clip(torques, -self.torque_limits, self.torque_limits)
+    def process_contact_data(self):
+        self.foot_force[:, : ,:] = 0 ###(法向力， 切向力0, 切向力1)
+        for i in range(self.config.sensor.num_contact):
+            offset = 1 + i * 12
+            self.foot_force += self.contact_data[:, :, offset: offset+3]
+        # print(self.foot_force[0])
+        # for j in range(len(self.foot_check_num)):
+        #     num_contacts = int(self.contact_data[:, j, 0])
+        #     # contact_data = self.contact_data[:, 0, :].numpy()
+        #     for i in range(num_contacts):
+        #         # Each contact has 12 values
+        #         offset = 1 + i * 12
+
+        #         # Extract force components (scalars, not vectors!)
+        #         force_normal_mag = contact_data[0, offset + 0]  # Normal force magnitude
+        #         force_tangent0_mag = contact_data[0, offset + 1]  # Tangent 0 force magnitude
+        #         force_tangent1_mag = contact_data[0, offset + 2]  # Tangent 1 force magnitude
 
     def _sync_dof_data(self):
         if self.config.sensor.contact_sensor:
             for i in range(len(self.foot_sensor_names)):
                 self.contact_data[:, i, :] = torch.tensor(self.model.get_sensor_value(self.foot_sensor_names[i], self.datas), device=self.device, dtype=torch.float32)
+        self.process_contact_data()
         self.dof_pos = torch.from_numpy(self.body.get_joint_dof_pos(self.datas))
         self.dof_vel = torch.from_numpy(self.body.get_joint_dof_vel(self.datas))
 
@@ -587,8 +605,11 @@ class Legged_Robot_Torch:
         # Reward long steps
         # Need to filter the contacts because the contact reporting of PhysX is unreliable on meshes
         # contact = self.contact_forces[:, self.feet_indices, 2] > 1.0
-        contact_filt = torch.logical_or(self.contacts, self.last_contacts)
-        self.last_contacts = self.contacts
+        contact = self.foot_force[:, :, 0] > 1.
+        print(contact)
+        contact_filt = torch.logical_or(contact, self.last_contacts) 
+        # contact_filt = torch.logical_or(self.contacts, self.last_contacts)
+        self.last_contacts = contacts
         first_contact = (self.feet_air_time > 0.0) * contact_filt
         self.feet_air_time += self.dt
         rew_airTime = torch.sum(

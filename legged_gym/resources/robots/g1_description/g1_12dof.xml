@@ -101,7 +101,7 @@
                   <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.2 0.2 0.2 1" mesh="left_ankle_roll_link"/>
                   <!-- <geom name="L_foot" type="mesh" rgba="0.2 0.2 0.2 1" mesh="left_ankle_roll_link"  priority="10" condim="3"/> -->
                   <site name="ll" pos="0.035 0 -0.03" type="sphere" size="0.023" group="5"/>
-                  <geom size="0.005" pos="-0.05 0.025 -0.03" rgba="0.2 0.2 0.2 1"/>
+                  <geom name="L_foot" size="0.005" pos="-0.05 0.025 -0.03" rgba="0.2 0.2 0.2 1"/>
                   <geom size="0.005" pos="-0.05 -0.025 -0.03" rgba="0.2 0.2 0.2 1"/>
                   <geom size="0.005" pos="0.12 0.03 -0.03" rgba="0.2 0.2 0.2 1"/>
                   <geom size="0.005" pos="0.12 -0.03 -0.03" rgba="0.2 0.2 0.2 1"/>
@@ -144,7 +144,7 @@
                   <!-- <geom name="R_foot" type="mesh" rgba="0.2 0.2 0.2 1" mesh="right_ankle_roll_link"  priority="10" condim="3"/> -->
                   <site name="rr" pos="0.035 0 -0.03" type="sphere" size="0.023" group="5"/>
                   <!-- <geom name="R_foot" type="box" size="0.085 0.0275 0.02" pos="0.035 0 -0.02" rgba="0.2 0.2 0.2 0.5"/> -->
-                  <geom size="0.005" pos="-0.05 0.025 -0.03" rgba="0.2 0.2 0.2 1"/>
+                  <geom name="R_foot" size="0.005" pos="-0.05 0.025 -0.03" rgba="0.2 0.2 0.2 1"/>
                   <geom size="0.005" pos="-0.05 -0.025 -0.03" rgba="0.2 0.2 0.2 1"/>
                   <geom size="0.005" pos="0.12 0.03 -0.03" rgba="0.2 0.2 0.2 1"/>
                   <geom size="0.005" pos="0.12 -0.03 -0.03" rgba="0.2 0.2 0.2 1"/>

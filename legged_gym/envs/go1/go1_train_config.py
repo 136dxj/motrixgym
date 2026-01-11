@@ -74,7 +74,7 @@ class Go1TrainCfg(LeggedRobotTorchCfg):
             dof_acc = -2.5e-7
             tracking_lin_vel = 1
             contact = 0.18
-            feet_air_time = 1
+            feet_air_time = 1 * 0
             swing_feet_z = -40
             stand_still = -0.15
             dof_vel = -0.001

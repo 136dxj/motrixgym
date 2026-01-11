@@ -78,7 +78,7 @@ class LeggedRobotTorchCfg:
     class asset:
         file = LEGGED_GYM_ENVS_DIR + "/resources/robots/go1/scene.xml"
         body_name = "trunk"
-        foot_name = "foot"
+        # foot_name = "foot"
         penalize_contacts_on = ["thigh", "calf"]
         terminate_after_contacts_on = [
             "trunk",
@@ -96,8 +96,8 @@ class LeggedRobotTorchCfg:
         local_linvel = "local_linvel"
         gyro = "gyro"
         contact_sensor = True
-        foot_name = ['fr', 'fl', 'rr', 'rl']
-        contact = ["1"]
+        foot_name = ['fr1', 'fl1', 'rr1', 'rl1']
+        num_contact = 1
 
     class rewards:
         class scales:

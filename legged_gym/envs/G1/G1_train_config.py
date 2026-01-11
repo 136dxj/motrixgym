@@ -96,9 +96,11 @@ class G1TrainCfg(LeggedRobotTorchCfg):
             dof_vel = -0.001
 
     class sensor(LeggedRobotTorchCfg.sensor):
-        contact_sensor = False
+        contact_sensor = True
         local_linvel = "local_linvel"
         gyro = "gyro"
+        foot_name = ['fr1', 'fl1']
+        num_contact = 4
 class G1TrainCfgPPO(LeggedRobotCfgPPO):
         
     class policy(LeggedRobotCfgPPO.policy):
