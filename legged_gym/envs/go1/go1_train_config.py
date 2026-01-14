@@ -21,7 +21,7 @@ class Go1TrainCfg(LeggedRobotTorchCfg):
         dt = 0.005
 
     class env(LeggedRobotTorchCfg.env):
-        num_envs = 2
+        num_envs = 10
         num_observations = 49
         space = 1
         num_privileged_obs = 52
@@ -74,7 +74,7 @@ class Go1TrainCfg(LeggedRobotTorchCfg):
             dof_acc = -2.5e-7
             tracking_lin_vel = 1
             contact = 0.18
-            feet_air_time = 1 * 0
+            feet_air_time = 1 
             swing_feet_z = -40
             stand_still = -0.15
             dof_vel = -0.001
