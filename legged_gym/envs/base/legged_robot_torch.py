@@ -32,7 +32,13 @@ def quat_rotate_inverse(q, v):
     b = torch.cross(q_vec, v, dim=-1) * q_w.unsqueeze(-1) * 2.0
     c = q_vec * torch.bmm(q_vec.view(shape[0], 1, 3), v.view(shape[0], 3, 1)).squeeze(-1) * 2.0
     return a - b + c
-
+def quat_apply_yaw(quat, vec):
+    quat_yaw = quat.clone().view(-1, 4)
+    quat_yaw[:, :2] = 0.
+    quat_yaw = normalize(quat_yaw)
+    return quat_apply(quat_yaw, vec)
+def normalize(x, eps: float = 1e-9):
+    return x / x.norm(p=2, dim=-1).clamp(min=eps, max=None).unsqueeze(-1)
 
 def torch_rand_float(lower, upper, shape, device):
     return (upper - lower) * torch.rand(shape, device=device) + lower
@@ -350,10 +356,13 @@ class Legged_Robot_Torch:
         # ang_v = np.zeros((len(env_ids), 3))
         ang_v = np.random.rand(len(env_ids), 3) * 1 - 0.5
         self.floating_base.set_translation(self.datas[bool_mask], self.render_offset[env_ids])
-        for i in range(self.config.env.num_actions):
-            self.floating_base.set_global_linear_velocity(self.datas[bool_mask], vel)
-            self.floating_base.set_local_angular_velocity(self.datas[bool_mask], ang_v)
+        self.floating_base.set_global_linear_velocity(self.datas[bool_mask], vel)
+        self.floating_base.set_local_angular_velocity(self.datas[bool_mask], ang_v)
+        # for i in range(self.config.env.num_actions):##############2026.1.14  bug? should be joint reset
+        #     self.floating_base.set_global_linear_velocity(self.datas[bool_mask], vel)
+        #     self.floating_base.set_local_angular_velocity(self.datas[bool_mask], ang_v)
         #     self.floating_base#.#set_dof_pos(self.datas[bool_mask], len(env_ids) * [self.default_angles[i]])
+        #####################################################
         # set_global_linear_velocity
         # set_translation
         # set_rotation

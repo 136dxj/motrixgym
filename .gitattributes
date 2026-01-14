@@ -2,3 +2,4 @@
 *.STL filter=lfs diff=lfs merge=lfs -text
 grass1-albedo3.png filter=lfs diff=lfs merge=lfs -text
 grass1-ao.png filter=lfs diff=lfs merge=lfs -text
+*.hfield filter=lfs diff=lfs merge=lfs -text
