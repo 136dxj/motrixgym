@@ -47,10 +47,12 @@ class Go1_train_env(Legged_Robot_Torch):
         super()._sync_dof_data()
         if self.headless is False:
             num_contacts = int(self.contact_data[0, 0, 0])
-            print(num_contacts)
+            # print(num_contacts)
             contact_data = self.contact_data[:, 0, :].numpy()
+            num_contacts = min(1, num_contacts)
             for i in range(num_contacts):
-                if num_contacts > 1:
+                if i > 1:
+                    print(type(contact_data))
                     print(self.contact_data[:, 0, :])
                 # Each contact has 12 values
                 offset = 1 + i * 12

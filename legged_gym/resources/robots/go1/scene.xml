@@ -35,13 +35,13 @@
   </worldbody> -->
   <sensor>
     <contact name="fr1" geom1="floor" geom2="FR_foot"
-             data="found force pos normal tangent" num="1" reduce="none"/>
+             data="found force pos normal tangent" num="1" reduce="netforce"/>
     <contact name="fl1" geom1="floor" geom2="FL_foot"
-             data="found force pos normal tangent" num="1" reduce="none"/>
+             data="found force pos normal tangent" num="1" reduce="netforce"/>
     <contact name="rr1" geom1="floor" geom2="RR_foot"
-             data="found force pos normal tangent" num="1" reduce="none"/>
+             data="found force pos normal tangent" num="1" reduce="netforce"/>
     <contact name="rl1" geom1="floor" geom2="RL_foot"
-             data="found force pos normal tangent" num="1" reduce="none"/>
+             data="found force pos normal tangent" num="1" reduce="netforce"/>
    
   </sensor>
 

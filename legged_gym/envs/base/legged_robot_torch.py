@@ -222,6 +222,7 @@ class Legged_Robot_Torch:
                     # sensor_name = self.config.sensor.foot_name[i]
                     self.foot_sensor_names.append(self.config.sensor.foot_name[i])
                     self.contact_data[:, i, :] = torch.tensor(self.model.get_sensor_value(self.config.sensor.foot_name[i], self.datas), device=self.device, dtype=torch.float32)
+            # self.model.get_sensor_value(self.config.sensor.foot_name[0])
             print(self.contact_data)
                      
         # self.model.
