@@ -20,7 +20,7 @@
     <asset>
     <texture type="skybox" builtin="gradient" rgb1="0.4314 0.5294 0.6431" rgb2="0 0 0" width="512" height="512"/>
     <!-- <hfield name="hfield_asset" file="heightmap.hfield" size="45 45 3.78 4" /> -->
-    <hfield name="hfield_asset" file="heightmap_train.hfield" size="65 105 3.78 4" />
+    <hfield name="hfield_asset" file="heightmap_train.hfield" size="1 1 3.78 4" />
   </asset>
 
   <worldbody>

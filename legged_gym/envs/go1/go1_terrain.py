@@ -104,6 +104,8 @@ class Go1_train_env(Legged_Robot_Torch):
     #         heights = (self.height_data[450-py, 450+px]-0.5)*4
     def get_heights(self):
         points = quat_apply_yaw(self.base_quat.repeat(1, self.num_height_points), self.height_points) + (self.pose[:, :3]).unsqueeze(1)
+        points = (10*points).to(torch.int)
+        points[:, 2] = self.height_data[self.nrows-points[:, 1], self.ncols+points[:, 0]]
         
         # points += self.terrain.cfg.border_size
         # points = (points/self.terrain.cfg.horizontal_scale).long()

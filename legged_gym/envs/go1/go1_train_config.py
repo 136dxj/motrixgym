@@ -25,7 +25,10 @@ class Go1TrainCfg(LeggedRobotTorchCfg):
         num_observations = 49
         space = 1
         num_privileged_obs = 52
-
+    class terrain(LeggedRobotTorchCfg.terrain):
+        measure_heights = True
+        type = "hfield"
+        hfield_path = "/resources/terrain/heightmap_train.hfield"
     class control(LeggedRobotTorchCfg.control):
         action_scale = 0.25
         decimation = 4
@@ -33,6 +36,7 @@ class Go1TrainCfg(LeggedRobotTorchCfg):
         damping = 0.5
 
     class init_state(LeggedRobotTorchCfg.init_state):
+        pos = [-3.0, -35, -0.3]
         default_joint_angles = {  # = target angles [rad] when action = 0.0
             "FL_hip": 0.0,  # [rad]
             "RL_hip": 0.0,  # [rad]
